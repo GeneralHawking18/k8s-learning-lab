@@ -91,6 +91,11 @@ spec:
 
 > **Bí thì xem `solution/k8s/07-hpa.yaml`.**
 
+> **Lưu ý:** `07-hpa.yaml` cũng đặt `replicas: 1` cho Deployment `api` — giảm xuống
+> so với 2 replica ở Stage 3. Điều này hoàn toàn ổn vì HPA có `minReplicas: 1`, và
+> từ đây chính HPA (không phải trường `replicas` trong Deployment) sẽ là người quyết
+> định số replica thực tế.
+
 ---
 
 ## 3. Tại sao bắt buộc phải có `resources.requests.cpu`?
@@ -306,5 +311,5 @@ kubectl get pods -l app=api -w
 
 ---
 
-**Tiếp theo:** Stage 8 — Resource Quotas & LimitRanges: kiểm soát tài nguyên ở cấp
-Namespace.
+**Tiếp theo:** Stage 8 — Dọn dẹp & tổng kết: nhìn lại hành trình Giai đoạn 1 và dọn
+dẹp cluster lab.

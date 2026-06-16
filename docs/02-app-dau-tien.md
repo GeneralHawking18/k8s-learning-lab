@@ -298,4 +298,4 @@ Kết quả sẽ liệt kê `api` và `web` với tag `v1`.
 
 ---
 
-**Tiếp theo:** Stage 3 — Viết Deployment và Service YAML để deploy `api` và `web` lên cluster.
+**Tiếp theo:** Stage 3 — Pod & Deployment: viết Deployment YAML để deploy `api` và `web` lên cluster.

@@ -11,9 +11,11 @@
 
 ## 1. Vấn đề: tất cả replica trên cùng một node
 
-Với Deployment `web` 4 replica ở Stage 5, Kubernetes có thể đặt tất cả 4 Pod lên
-**cùng một node** nếu bộ scheduler thấy thuận tiện. Nếu node đó sập → tất cả 4 Pod
-biến mất cùng một lúc → ứng dụng chết hoàn toàn trong thời gian chờ K8s tạo lại Pod.
+Sau Stage 5, Deployment `web` đang ở **2 replica**; file `06-spread.yaml` ở stage này
+nâng lên **4 replica** và thêm `topologySpreadConstraints`. Với 4 replica, Kubernetes có
+thể đặt tất cả 4 Pod lên **cùng một node** nếu bộ scheduler thấy thuận tiện. Nếu node
+đó sập → tất cả 4 Pod biến mất cùng một lúc → ứng dụng chết hoàn toàn trong thời gian
+chờ K8s tạo lại Pod.
 
 Giải pháp: dùng **`topologySpreadConstraints`** để ép K8s rải Pod **đều trên các node
 khác nhau**. Node nào sập thì chỉ mất Pod trên node đó; các Pod còn lại trên node khác
@@ -192,7 +194,7 @@ lab-worker
 Chạy vòng lặp curl trong khi node đang chết — ứng dụng vẫn trả lời:
 
 ```bash
-for i in $(seq 10); do curl -s localhost:8080/ | grep -o '"pod":"web[^"]*"'; sleep 1; done
+for i in $(seq 10); do curl -m 2 -s localhost:8080/ | grep -o '"pod":"web[^"]*"'; sleep 1; done
 ```
 
 Bạn sẽ thấy các tên Pod còn sống (trên `lab-worker2` và `lab-worker3`) tiếp tục trả lời.
@@ -241,7 +243,7 @@ Node `lab-worker` sẽ trở lại `Ready` sau vài chục giây.
 kubectl apply -f k8s/06-spread.yaml
 kubectl get pods -l app=web -o wide
 ./scripts/kill-node.sh lab-worker
-for i in $(seq 10); do curl -s localhost:8080/ | grep -o '"pod":"web[^"]*"'; sleep 1; done
+for i in $(seq 10); do curl -m 2 -s localhost:8080/ | grep -o '"pod":"web[^"]*"'; sleep 1; done
 kubectl get nodes
 kubectl get pods -l app=web -o wide -w
 docker start lab-worker
@@ -253,7 +255,7 @@ docker start lab-worker
 
 | Thời điểm | Quan sát |
 |-----------|---------|
-| **Ngay sau `kill-node.sh`** | `curl localhost:8080/` vẫn trả JSON không lỗi — Pod trên node khác đang phục vụ |
+| **Ngay sau `kill-node.sh`** | Phần lớn request vẫn trả JSON từ các Pod còn sống; một số request có thể bị **timeout ~2s** vì traffic tới Pod trên node đã chết CHƯA bị gỡ khỏi Service cho đến khi eviction xảy ra (~5 phút — đúng cơ chế Landmine 2). Đây chính là lý do ta cần **readiness probe** (Giai đoạn 2) để gỡ endpoint nhanh hơn. |
 | **Ngay sau `kill-node.sh`** | `kubectl get nodes` hiển thị `lab-worker` ở trạng thái `NotReady` |
 | **Sau ~5 phút (300 giây)** | `kubectl get pods -l app=web -o wide` cho thấy tổng số Pod `Running` trở về 4, tất cả trên các node còn sống |
 | **Sau `docker start lab-worker`** | `kubectl get nodes` hiển thị `lab-worker` trở lại `Ready` |

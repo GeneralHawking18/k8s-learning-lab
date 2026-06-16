@@ -28,15 +28,27 @@ Dưới đây là chuỗi khái niệm bạn đã đi qua — mỗi dòng là m�
 ## 2. Những thứ bạn đã tự tay xây
 
 ```
-kind cluster (lab)
-├── control-plane node
-└── worker × 3
-    ├── Deployment: api          ← Stage 3
-    │   ├── ReplicaSet
+localhost:8080
+    │
+    │  (host port → NodePort 30080)
+    ▼
+Service: web (NodePort 30080)    ← Stage 4 — truy cập từ ngoài
+    │
+    │  load balancing
+    ▼
+Deployment: web (~4 replica, topology spread) ← Stage 3, nâng lên 4 ở Stage 6
+    │   └── Pod × 4 (rải đều trên worker × 3)
+    │
+    │  http://api  (DNS nội bộ)
+    ▼
+Service: api (ClusterIP)         ← Stage 4 — chỉ truy cập nội bộ cluster
+    │
+    │  load balancing
+    ▼
+Deployment: api                  ← Stage 3
     │   └── Pod × N              ← tự tăng/giảm nhờ HPA (Stage 7)
-    ├── Service: api (ClusterIP) ← Stage 4 — nội bộ cluster
-    ├── Service: api (NodePort)  ← Stage 4 — truy cập từ ngoài
-    └── HPA: api                 ← Stage 7 — tự động scale
+    │
+HPA: api (minReplicas: 1, maxReplicas: 6, target CPU 50%)  ← Stage 7
 ```
 
 ---

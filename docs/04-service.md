@@ -173,4 +173,4 @@ các Pod khác nhau (3 Pod `web-*` và 2 Pod `api-*` từ Stage 3).
 
 ---
 
-**Tiếp theo:** Stage 5 — ConfigMap & Secret: quản lý cấu hình và dữ liệu nhạy cảm tách khỏi image.
+**Tiếp theo:** Stage 5 — Scale thủ công: tăng/giảm số replica bằng `kubectl scale`.
