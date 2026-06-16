@@ -1,0 +1,10 @@
+# Thư mục người học TỰ TẠO khi làm theo docs — không commit (đáp án nằm trong solution/)
+/apps/
+/cluster/
+/k8s/
+/scripts/
+
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
