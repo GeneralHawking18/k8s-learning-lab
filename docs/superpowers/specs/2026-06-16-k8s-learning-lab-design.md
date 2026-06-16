@@ -13,6 +13,8 @@
 
 **Triết lý thiết kế:** Lộ trình học **tăng dần theo từng chặng (stage)**. Mỗi stage thêm đúng một khái niệm mới, dựa trên cái vừa làm, và **luôn chạy được + tự kiểm chứng được kết quả**. Chống "phình" phạm vi (YAGNI): chỉ dạy thứ phục vụ trực tiếp 2 mục tiêu trên; phần còn lại để dành Giai đoạn 2 dưới dạng placeholder.
 
+**Cách học: build-along (tự tay xây dần).** Repo KHÔNG ship sẵn các file app/manifest/script. Người học **tự tạo từng file** theo hướng dẫn trong docs của mỗi stage (nội dung đầy đủ nằm trong docs để chép lại), rồi tự chạy lệnh. Nhờ vậy người học thấy rõ "mỗi stage thêm gì" và xây hệ thống bằng chính tay mình. Repo đi kèm một thư mục **`solution/`** chứa đáp án hoàn chỉnh, đã chạy được, để đối chiếu khi bí.
+
 ## 2. Quyết định công nghệ (đã chốt)
 
 | Hạng mục | Lựa chọn | Lý do |
@@ -38,7 +40,7 @@ Luồng: người dùng → `web` → (qua DNS nội bộ của K8s) → `api`. 
 
 ## 4. Lộ trình học (9 stage cốt lõi)
 
-Mỗi stage gồm: 1 file docs (`docs/NN-*.md`) + manifest/script tương ứng. Mỗi docs kết thúc bằng mục **"Kết quả mong đợi"** (lệnh cần chạy + output đúng trông thế nào) để người học tự xác nhận.
+Mỗi stage gồm: 1 file docs (`docs/NN-*.md`) hướng dẫn người học **tự tạo** file của stage đó (nội dung file in trong docs) rồi chạy lệnh. File tham chiếu tương ứng nằm trong `solution/`. Mỗi docs kết thúc bằng mục **"Kết quả mong đợi"** (lệnh cần chạy + output đúng trông thế nào) để người học tự xác nhận.
 
 - **Stage 0 — Nền tảng** (`docs/00-nen-tang.md`)
   Container vs VM; vì sao cần Kubernetes; hướng dẫn cài Docker + kind + kubectl. Không có manifest.
@@ -91,37 +93,43 @@ Tạo thư mục `docs/phase-2/` với các file stub. Mỗi stub gồm: tiêu �
 - `docs/phase-2/09-rbac-bao-mat.md` — phân quyền & bảo mật.
 - `docs/phase-2/10-network-policies.md` — kiểm soát traffic giữa các Pod.
 
-## 6. Cấu trúc repo
+## 6. Cấu trúc repo (build-along)
+
+Repo **ship ra** chỉ gồm `README.md`, `docs/`, và `solution/`. Các thư mục `apps/`, `cluster/`, `k8s/`, `scripts/` ở **gốc do người học tự tạo** khi đi qua từng stage (được `.gitignore` để không lẫn với đáp án). `solution/` là bản sao hoàn chỉnh, đã chạy được, dùng để đối chiếu.
 
 ```
-k8s-learning-lab/
-├── README.md                 # mục lục lộ trình, bắt đầu từ đâu, yêu cầu cài đặt
-├── apps/
-│   ├── web/                  # main.py (FastAPI, chú thích VN), Dockerfile, requirements.txt
-│   └── api/                  # main.py (FastAPI, chú thích VN), Dockerfile, requirements.txt
-├── cluster/
-│   └── kind-config.yaml      # cluster 1 control-plane + 3 worker
-├── k8s/                      # manifest YAML, đặt tên theo stage
-│   ├── 03-deployment.yaml
-│   ├── 04-service.yaml
-│   ├── 06-spread.yaml        # topologySpreadConstraints
-│   └── 07-hpa.yaml           # HPA + resources.requests
-├── scripts/
-│   ├── load-images.sh        # kind load docker-image cho cả 2 service
-│   ├── kill-node.sh          # docker stop một worker (giả lập node sập)
-│   └── load-gen.sh           # busybox wget-loop bắn /work để kích HPA
-└── docs/
-    ├── 00-nen-tang.md
-    ├── 01-dung-cluster.md
-    ├── 02-app-dau-tien.md
-    ├── 03-pod-deployment.md
-    ├── 04-service.md
-    ├── 05-scale-thu-cong.md
-    ├── 06-self-healing.md
-    ├── 07-hpa.md
-    ├── 08-tong-ket.md
-    └── phase-2/              # các stub Giai đoạn 2 (xem mục 5)
+k8s-learning-lab/                 # = repo ship cho người học
+├── README.md                     # mục lục lộ trình + yêu cầu cài đặt + cách dùng solution/
+├── .gitignore                    # bỏ qua apps/ cluster/ k8s/ scripts/ ở gốc (file người học tự tạo)
+├── docs/
+│   ├── 00-nen-tang.md            # mỗi stage: hướng dẫn TỰ TẠO file (nội dung in trong docs) + chạy
+│   ├── 01-dung-cluster.md
+│   ├── 02-app-dau-tien.md
+│   ├── 03-pod-deployment.md
+│   ├── 04-service.md
+│   ├── 05-scale-thu-cong.md
+│   ├── 06-self-healing.md
+│   ├── 07-hpa.md
+│   ├── 08-tong-ket.md
+│   └── phase-2/                  # các stub Giai đoạn 2 (xem mục 5)
+└── solution/                     # ĐÁP ÁN đầy đủ, đã verify chạy được (đối chiếu khi bí)
+    ├── apps/
+    │   ├── web/                  # main.py (FastAPI, chú thích VN), Dockerfile, requirements.txt
+    │   └── api/                  # main.py (FastAPI, chú thích VN), Dockerfile, requirements.txt
+    ├── cluster/
+    │   └── kind-config.yaml      # cluster 1 control-plane + 3 worker
+    ├── k8s/
+    │   ├── 03-deployment.yaml
+    │   ├── 04-service.yaml
+    │   ├── 06-spread.yaml        # topologySpreadConstraints
+    │   └── 07-hpa.yaml           # HPA + resources.requests
+    └── scripts/
+        ├── load-images.sh        # kind load docker-image cho cả 2 service
+        ├── kill-node.sh          # docker stop một worker (giả lập node sập)
+        └── load-gen.sh           # busybox wget-loop bắn /work để kích HPA
 ```
+
+**Quy ước build-along trong mỗi docs stage:** (a) "Bạn sẽ tạo file gì" + nội dung đầy đủ để chép; (b) lệnh tạo thư mục/chạy; (c) "Kết quả mong đợi"; (d) "Bí thì xem `solution/<đường-dẫn>`". Nội dung in trong docs **phải khớp y hệt** file tương ứng trong `solution/` (rủi ro lệch nội dung — plan phải có bước kiểm tra khớp).
 
 ## 7. Cách kiểm chứng (tự xác nhận)
 
@@ -129,7 +137,9 @@ Repo không có test tự động (đây là tài liệu học, không phải s�
 - Lệnh `kubectl`/`docker` cần chạy.
 - Output đúng trông như thế nào (vd: `kubectl get nodes` hiện 4 node `Ready`; `kubectl get hpa` hiện target CPU dạng `15%/50%` chứ không phải `<unknown>`; gọi `web` nhiều lần ra nhiều hostname khác nhau).
 
-Tiêu chí "hoàn thành" tổng thể: người học chạy hết Stage 0→8 trên máy mình và quan sát được (a) Pod tự nhân lên khi tải cao, (b) ứng dụng vẫn phục vụ khi một node bị `docker stop`.
+Khi **xây dựng repo** (lúc triển khai plan): mọi bước chạy lệnh thực thi trên thư mục `solution/` để chứng minh đáp án đúng; nội dung file trong docs được kiểm tra khớp với `solution/`.
+
+Tiêu chí "hoàn thành" tổng thể (với người học): tự tay tạo file qua hết Stage 0→8 trên máy mình và quan sát được (a) Pod tự nhân lên khi tải cao, (b) ứng dụng vẫn phục vụ khi một node bị `docker stop`.
 
 ## 8. Ngoài phạm vi (Out of scope)
 
