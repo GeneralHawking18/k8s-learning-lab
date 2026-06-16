@@ -1,0 +1,46 @@
+# Deployment = "tôi muốn N bản (replica) của Pod này luôn chạy".
+# K8s tự duy trì đúng N; Pod nào chết nó tạo lại.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: web:v1
+          imagePullPolicy: IfNotPresent  # dùng image đã kind-load, không kéo từ mạng
+          ports:
+            - containerPort: 80
+          env:
+            - name: API_URL
+              value: "http://api"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+          image: api:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
