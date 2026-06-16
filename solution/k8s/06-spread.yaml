@@ -1,0 +1,32 @@
+# Cập nhật Deployment web: ÉP các replica rải ĐỀU trên các node khác nhau.
+# Nhờ vậy khi 1 node sập, các replica ở node khác VẪN phục vụ traffic ngay.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1                      # chênh lệch số Pod giữa các node <= 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: web
+      containers:
+        - name: web
+          image: web:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          env:
+            - name: API_URL
+              value: "http://api"
