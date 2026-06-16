@@ -1,0 +1,47 @@
+# Cập nhật Deployment api: KHAI BÁO resources.requests cho CPU.
+# ⚠️ HPA tính % CPU dựa trên request này — THIẾU request thì HPA KHÔNG hoạt động.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+          image: api:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "100m"      # xin 0.1 CPU; HPA so CPU thực tế với mức này
+            limits:
+              cpu: "500m"
+---
+# HPA: tự tăng/giảm số replica của Deployment "api" để giữ CPU trung bình ~50%.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api
+  minReplicas: 1
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
