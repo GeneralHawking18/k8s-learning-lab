@@ -1,0 +1,15 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  # control-plane là "bộ não" điều phối cluster. Mặc định KHÔNG chạy app trên đây.
+  - role: control-plane
+    # Map cổng 8080 trên máy bạn -> cổng NodePort 30080 trong cluster (xem Stage 4),
+    # để bạn mở được app từ trình duyệt/curl ở localhost:8080.
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8080
+        protocol: TCP
+  # 3 worker: nơi thực sự chạy các Pod. Cần >=2 worker để demo "node sập".
+  - role: worker
+  - role: worker
+  - role: worker
