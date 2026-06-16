@@ -33,5 +33,12 @@ Kiểm tra: `docker version`, `kind version`, `kubectl version --client`
 7. [Tự động scale với HPA](docs/07-hpa.md)
 8. [Dọn dẹp & tổng kết](docs/08-tong-ket.md)
 
+## Lưu ý nhanh (đọc khi gặp lỗi)
+- **Pod kẹt `ImagePullBackOff`?** Bạn quên `./scripts/load-images.sh` (image cục bộ không tự vào kind).
+- **`kubectl get hpa` hiện `<unknown>`?** metrics-server chưa cài hoặc chưa patch `--kubelet-insecure-tls` (xem Stage 7).
+- **Kill node mà Pod cũ không chuyển ngay?** Bình thường — K8s đợi ~5 phút mới evict. App vẫn sống nhờ replica ở node khác (xem Stage 6).
+- **So với đáp án:** mọi file bạn tạo đều có bản mẫu trong `solution/`.
+- **Reset tất cả:** `kind delete cluster --name lab` rồi làm lại từ Stage 1.
+
 ## Giai đoạn 2 (nâng cao — sẽ bổ sung sau)
 Xem thư mục [`docs/phase-2/`](docs/phase-2/).
