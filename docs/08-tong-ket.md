@@ -106,7 +106,7 @@ Giai đoạn 2 sẽ đi sâu hơn vào các chủ đề thực tế trong môi t
 - Storage & StatefulSet — lưu trữ bền và ứng dụng có trạng thái
 - Namespaces, Helm/Kustomize, Observability, RBAC, Network Policies
 
-Xem toàn bộ danh sách tại thư mục [`docs/phase-2/`](./phase-2/).
+Các bài của Giai đoạn 2 chưa được viết.
 
 ---
 

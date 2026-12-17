@@ -1,44 +1,80 @@
 # k8s-learning-lab
 
-Học Kubernetes từ con số 0 bằng cách **tự tay xây dần** (build-along). Bạn sẽ tự tạo
-từng file theo hướng dẫn, dựng một cluster trên máy mình, chạy một app nhỏ gồm 2
-service, rồi tận mắt thấy Kubernetes **tự scale** và **tự hồi phục khi một máy (node)
-bị sập**.
+**English** · [Tiếng Việt](README.vi.md)
 
-> Bạn KHÔNG cần biết Python. Code chỉ ~30 dòng, có chú thích tiếng Việt.
-> Trọng tâm là Kubernetes (YAML + lệnh kubectl).
+A beginner Kubernetes lab that runs on a laptop with [kind](https://kind.sigs.k8s.io/).
+It was made as a personal learning exercise. It is a build-along lab, not a
+reference: you create each file by following the stage docs, bring up a
+4-node cluster, deploy a two-service app, and watch Kubernetes scale it and
+recover when a node goes down.
 
-## Cách học
-Mỗi stage trong `docs/` sẽ chỉ bạn **tạo file gì, nội dung ra sao, chạy lệnh nào**, và
-**kết quả đúng trông thế nào**. Bạn gõ/chép bằng tay → nhớ lâu hơn.
-**Bí thì xem đáp án trong `solution/`** (bản hoàn chỉnh đã chạy được). Cố tự làm trước
-khi mở solution nhé.
+**The stage guides in `docs/` are written in Vietnamese** (Kubernetes terms
+are kept in English). Code comments are in Vietnamese too.
 
-## Cần cài trước
-- **Docker Desktop** (đang chạy) — https://docs.docker.com/get-docker/
-- **kind** — https://kind.sigs.k8s.io/docs/user/quick-start/#installation
-- **kubectl** — https://kubernetes.io/docs/tasks/tools/
+## What you build
 
-Kiểm tra: `docker version`, `kind version`, `kubectl version --client`
+- A kind cluster with 1 control-plane node and 3 workers
+  (`solution/cluster/kind-config.yaml`).
+- Two small FastAPI services, about 30 lines each:
+  - `web` returns its Pod name and calls `api` through the Service DNS name
+    `http://api`.
+  - `api` has a `/work` endpoint that burns CPU, used to trigger autoscaling.
+- Deployments, Services (NodePort mapped to `localhost:8080`), Pod spreading
+  across nodes, and a HorizontalPodAutoscaler.
 
-## Lộ trình (làm tuần tự)
+## Stages
 
-0. [Nền tảng: container, vì sao cần K8s, cài công cụ](docs/00-nen-tang.md)
-1. [Dựng cluster với kind](docs/01-dung-cluster.md)
-2. [App đầu tiên: build & nạp image](docs/02-app-dau-tien.md)
-3. [Pod & Deployment](docs/03-pod-deployment.md)
-4. [Service & networking](docs/04-service.md)
-5. [Scale thủ công](docs/05-scale-thu-cong.md)
-6. [Self-healing khi node sập](docs/06-self-healing.md)
-7. [Tự động scale với HPA](docs/07-hpa.md)
-8. [Dọn dẹp & tổng kết](docs/08-tong-ket.md)
+| Stage | Topic |
+|---|---|
+| 0 | [Background: containers, why Kubernetes, installing the tools](docs/00-nen-tang.md) |
+| 1 | [Create the cluster with kind](docs/01-dung-cluster.md) |
+| 2 | [First app: build the images and load them into kind](docs/02-app-dau-tien.md) |
+| 3 | [Pods and Deployments](docs/03-pod-deployment.md) |
+| 4 | [Services and networking](docs/04-service.md) |
+| 5 | [Manual scaling](docs/05-scale-thu-cong.md) |
+| 6 | [Self-healing when a node goes down](docs/06-self-healing.md) |
+| 7 | [Autoscaling with HPA](docs/07-hpa.md) |
+| 8 | [Clean-up and summary](docs/08-tong-ket.md) |
 
-## Lưu ý nhanh (đọc khi gặp lỗi)
-- **Pod kẹt `ImagePullBackOff`?** Bạn quên `./scripts/load-images.sh` (image cục bộ không tự vào kind).
-- **`kubectl get hpa` hiện `<unknown>`?** metrics-server chưa cài hoặc chưa patch `--kubelet-insecure-tls` (xem Stage 7).
-- **Kill node mà Pod cũ không chuyển ngay?** Bình thường — K8s đợi ~5 phút mới evict. App vẫn sống nhờ replica ở node khác (xem Stage 6).
-- **So với đáp án:** mọi file bạn tạo đều có bản mẫu trong `solution/`.
-- **Reset tất cả:** `kind delete cluster --name lab` rồi làm lại từ Stage 1.
+Each stage says which file to create, what to put in it, which command to run,
+and what the correct output looks like. A complete, working copy of every file
+is in `solution/`; use it to compare when you get stuck. All commands assume
+you are at the repo root, not inside `solution/`.
 
-## Giai đoạn 2 (nâng cao — sẽ bổ sung sau)
-Xem thư mục [`docs/phase-2/`](docs/phase-2/).
+**Part 2 is not written yet.** Planned topics: rolling updates and rollback,
+Ingress, ConfigMaps and Secrets, health probes, storage and StatefulSets,
+namespaces, Helm/Kustomize, observability, RBAC, network policies.
+
+## Prerequisites
+
+- Docker Desktop (running)
+- [kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation)
+- [kubectl](https://kubernetes.io/docs/tasks/tools/)
+
+Check with `docker version`, `kind version` and `kubectl version --client`.
+
+## Common problems
+
+- **Pods stuck in `ImagePullBackOff`:** local images are not visible inside
+  kind nodes. Run `./scripts/load-images.sh` (Stage 2).
+- **`kubectl get hpa` shows `<unknown>`:** metrics-server is missing, or was
+  not patched with `--kubelet-insecure-tls` for kind (Stage 7).
+- **Pods on a stopped node are not moved right away:** expected. Kubernetes
+  waits about 5 minutes before evicting them; the app keeps serving from
+  replicas on other nodes (Stage 6).
+- **Start over:** `kind delete cluster --name lab`, then repeat from Stage 1.
+
+## Layout
+
+```
+docs/          stage guides (Vietnamese)
+docs/design/   the original design notes for this lab (Vietnamese)
+solution/      reference answer: apps/, cluster/, k8s/, scripts/
+```
+
+The folders you create while following the docs (`apps/`, `cluster/`, `k8s/`,
+`scripts/` at the repo root) are gitignored.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE).

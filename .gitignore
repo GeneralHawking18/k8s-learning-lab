@@ -8,3 +8,14 @@ __pycache__/
 *.pyc
 .venv/
 .DS_Store
+
+# Secrets and local tool state
+.env
+.env.*
+.claude/
+.superpowers/
+.idea/
+.vscode/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/

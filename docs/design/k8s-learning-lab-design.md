@@ -2,6 +2,9 @@
 
 > Spec cho một repo học Kubernetes từ cơ bản, dành cho người mới hoàn toàn.
 > Ngày: 2026-06-16
+>
+> Ghi chú khi public: các file stub của Giai đoạn 2 (mục 5) đã được bỏ khỏi repo;
+> danh sách chủ đề dự kiến nằm trong README.
 
 ## 1. Mục tiêu & bối cảnh
 
